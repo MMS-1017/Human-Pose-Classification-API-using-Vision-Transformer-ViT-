@@ -1,0 +1,2 @@
+# Human-Pose-Classification-API-using-Vision-Transformer-ViT-
+Built a containerized AI service for human pose classification using a Vision Transformer (ViT) model, exposed via FastAPI for real-time inference. Integrated AWS S3 for dynamic model storage and retrieval, and implemented data validation with Pydantic. Configured Nginx as a reverse proxy to route traffic and support scalable deployment.
