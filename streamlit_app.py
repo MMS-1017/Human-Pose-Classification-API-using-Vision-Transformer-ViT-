@@ -11,53 +11,38 @@ headers = {
   'Content-Type': 'application/json'
 }
 
-st.title("ML Model Serving Over REST API")
+st.title("Human Pose Classification API")
 
-model = st.selectbox("Select Model",
-                     ["Sentiment Classifier", 
-                      "Disaster Classifier", "Pose Classifier"])
+select_file = st.radio("Select the image source", ["Local", "URL"])
 
-if model=="Sentiment Classifier":
-    text = st.text_area("Enter Your Movie Review")
-    user_id = st.text_input("Enter user id", "mms@gmail.com")
+if select_file=="URL":
+    url = st.text_input("Enter Your Image Url")
 
-    data = {"text": [text], "user_id": user_id}
-    model_api = "get_sentiment"
+else:
+    image = st.file_uploader("Upload the image", type=["jpg", "jpeg", "png"])
+    file_name = "images/temp.jpg"
+    url = None
 
-elif model=="Disaster Classifier":
-    text = st.text_area("Enter Your Tweet")
-    user_id = st.text_input("Enter user id", "mms@gmail.com")
-
-    data = {"text": [text], "user_id": user_id}
-    model_api = "disaster_classifier"
-
-elif model=="Pose Classifier":
-    select_file = st.radio("Select the image source", ["Local", "URL"])
-
-    if select_file=="URL":
-        url = st.text_input("Enter Your Image Url")
-
-    else:
-        image = st.file_uploader("Upload the image", type=["jpg", "jpeg", "png"])
-        file_name = "images/temp.jpg"
-
-        if image is not None:
-            with open(file_name, "wb") as f:
-                f.write(image.read())
+    if image is not None:
+        with open(file_name, "wb") as f:
+            f.write(image.read())
 
         url = s3.upload_image_to_s3(file_name)
 
 
-    user_id = st.text_input("Enter user id", "mms@gmail.com")
+user_id = st.text_input("Enter user id", "mms@gmail.com")
 
-    data = {"url": [url], "user_id": user_id}
-    model_api = "pose_classifier"
+data = {"url": [url], "user_id": user_id}
+model_api = "pose_classifier"
 
 if st.button("Predict"):
-    with st.spinner("Predicting... Please wait!!!"):
-        response = requests.post(API_URL+model_api, headers=headers,
-                                 json=data)
-        
-        output = response.json()
+    if not url:
+        st.warning("Please provide an image URL or upload an image first.")
+    else:
+        with st.spinner("Predicting... Please wait!!!"):
+            response = requests.post(API_URL+model_api, headers=headers,
+                                     json=data)
 
-    st.write(output)
+            output = response.json()
+
+        st.write(output)

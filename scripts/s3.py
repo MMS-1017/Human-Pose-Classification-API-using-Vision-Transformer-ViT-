@@ -21,8 +21,8 @@ def download_dir(local_path, model_name):
 def upload_image_to_s3(file_name, s3_prefix="ml-images", object_name=None):
     
     if object_name is None: # if object_name is None, use same file name
-        os.path.basename(file_name)
-    
+        object_name = os.path.basename(file_name)
+
     object_name = f"{s3_prefix}/{object_name}"
     
     s3.upload_file(file_name, bucket_name, object_name)

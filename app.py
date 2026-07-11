@@ -1,8 +1,8 @@
 import warnings
 warnings.filterwarnings('ignore')
-from scripts.data_model import NLPDataInput, NLPDataOutput, ImageDataInput, ImageDataOutput
+from scripts.data_model import ImageDataInput, ImageDataOutput
 from scripts import s3
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 import uvicorn
 import os
 import time
@@ -22,7 +22,7 @@ device = torch.device('cuda') if torch.cuda.is_available() else torch.device('cp
 
 model_name = 'vit-human-pose-classification/'
 local_path = 'ml-models/' + model_name
-if not os.path.isdir(local_path) or force_download:
+if not os.path.isdir(local_path):
     s3.download_dir(local_path=local_path, model_name=model_name)
 pose_model = pipeline('image-classification', model=local_path, device=device, image_processor=image_processor)
 
@@ -33,39 +33,6 @@ pose_model = pipeline('image-classification', model=local_path, device=device, i
 def get_root():
     return "Hello, I am Up"
 
-
-@app.post('/api/v1/get_sentiment')
-def get_sentiment(data: NLPDataInput):
-    start = time.time()
-    output = sentiment_model(data.text)
-    end = time.time()
-    prediction_time = int((end-start)*1000)
-    labels = [x['label'] for x in output]
-    scores = [x['score'] for x in output]
-    final_output = NLPDataOutput(
-        model_name='tinybert-sentiment-tweet',
-        text = data.text,
-        labels = labels, 
-        scores = scores,
-        prediction_time = prediction_time
-    )
-
-    return final_output
-
-@app.post('/api/v1/disaster_classifier')
-def disaster_classifier(data:NLPDataInput):
-    start = time.time()
-    output = twitter_model(data.text)
-    end = time.time()
-    prediction_time = int((end-start)*1000)
-    final_output = NLPDataOutput(
-        model_name = 'tinybert-disaster-tweet',
-        text = data.text,
-        labels = [x['label'] for x in output],
-        scores = [x['score'] for x in output],
-        prediction_time = prediction_time
-    )
-    return final_output
 
 @app.post("/api/v1/pose_classifier")
 def pose_classifier(data: ImageDataInput):
